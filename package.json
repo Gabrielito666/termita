@@ -17,6 +17,9 @@
     }
   },
   "type": "commonjs",
+  "imports": {
+    "#lib/*": "./lib/*"
+  },
   "dependencies": {
     "@types/node": "^26.2.0"
   }
