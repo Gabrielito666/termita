@@ -10,14 +10,14 @@ in a terminal.
 - No async, no build step, no react-style reconciler — you mutate, it renders
 
 ```sh
-npm i termita
+npm i termita-tui
 ```
 
 ## Quick start
 
 ```js
-const screen = require("termita");        // the screen singleton (also "termita/screen")
-const Text = require("termita/text");
+const screen = require("termita-tui");        // the screen singleton (also "termita/screen")
+const Text = require("termita-tui/text");
 
 screen.append(new Text("hello world", "green"), 2, 1);
 screen.start();                           // hides the cursor, renders, keeps terminal clean
@@ -31,10 +31,10 @@ Every element hangs from it with `screen.append(element, x, y)`.
 ## Elements
 
 ```js
-const Text = require("termita/text");
-const Box = require("termita/box");
-const List = require("termita/list");
-const Input = require("termita/input");
+const Text = require("termita-tui/text");
+const Box = require("termita-tui/box");
+const List = require("termita-tui/list");
+const Input = require("termita-tui/input");
 ```
 
 ### `Text`
