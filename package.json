@@ -1,14 +1,34 @@
 {
   "name": "termita",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "version": "0.1.0",
+  "description": "Tiny terminal UI kit: a screen, a handful of elements, no dependencies. Extend Element and compose.",
+  "main": "./lib/screen/index.js",
+  "license": "MIT",
+  "author": "Gabriel Antonio Farias Ravanal <galileo.fandango@gmail.com>",
+  "keywords": [
+    "terminal",
+    "tui",
+    "cli",
+    "ansi",
+    "console"
+  ],
+  "files": [
+    "lib",
+    "LICENSE",
+    "README.md"
+  ],
+  "exports": {
+    ".": "./lib/screen/index.js",
+    "./screen": "./lib/screen/index.js",
+    "./element": "./lib/element/index.js",
+    "./text": "./lib/elements/text.js",
+    "./box": "./lib/elements/box.js",
+    "./list": "./lib/elements/list.js",
+    "./input": "./lib/elements/input.js"
+  },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "devEngines": {
     "packageManager": {
       "name": "pnpm",

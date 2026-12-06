@@ -7,7 +7,7 @@ const caja = new Box(24, 5, { backgroundColor: "bgYellow", border: "solid" });
 caja.fill();
 screen.append(caja, 8, 2);
 
-const titulo = new Text("termita demo", { color: "yellow", backgroundColor: "bgBlue" });
+const titulo = new Text("termita demo", { color: "yellow", backgroundColor: "bgBlue", fontWeight: "bold" });
 screen.append(titulo, 10, 0);
 
 const spinner = new Text("·", "cyan");
@@ -17,6 +17,17 @@ const contador = new Text("frames: 0", "green");
 caja.append(contador, 6, 2);
 
 screen.append(new Text("*", "red"), 0, 0);
+
+// demo de layout de Text: wrap y ellipsis (sin desborde posible)
+const cajaWrap = new Box(22, 7, { border: "rounded", color: "brightMagenta" });
+screen.append(cajaWrap, 33, 1);
+cajaWrap.append(new Text("textWrap: wrap", "brightMagenta"), 1, 1);
+cajaWrap.append(new Text("este parrafo se envuelve solo y jamas pasa del ancho de su caja", { width: 20, textWrap: "wrap" }), 1, 2);
+
+const cajaEll = new Box(22, 4, { border: "double", color: "brightGreen" });
+screen.append(cajaEll, 56, 1);
+cajaEll.append(new Text("overflow: ellipsis", "brightGreen"), 1, 1);
+cajaEll.append(new Text("este texto es demasiado largo para este espacio", { width: 20, textOverflow: "ellipsis" }), 1, 2);
 
 const SHOWCASE = [
 	["solid", "green"],
@@ -55,11 +66,11 @@ const ITEMS = [
 	"este item cuelga y hay que scrollear a la derecha para leerlo entero",
 ];
 // los items miden el texto mas largo: asi el scroll horizontal tiene contenido real que revelar
-const list = new List(Math.max(...ITEMS.map(t => t.length)) + 3, ITEMS.map(text => ({ text })), (index, text) =>
-{
-	status.matrix.reset();
-	status.matrix.setString(`sel: ${index} -> ${text.slice(0, 30)}`);
-	status.refresh();
+const list = new List(Math.max(...ITEMS.map(t => t.length)) + 3, ITEMS, {
+	backgroundColor: "bgBlack",
+	color: "white",
+	selectedBgColor: "bgBlue",
+	selectedChar: ">",
 });
 scrollBox.append(list, 1, 1);
 
@@ -79,11 +90,10 @@ const showSb = () =>
 
 screen.onKey(["j", "k"], ({ key }) =>
 {
-	list.select(key === "j" ? 1 : -1);
-	const i = list.selected;
-	const p = scrollBox.view_point;
-	if(i < p.y) scrollBox.scrollTo(Math.min(p.x, MAX_X), i);          // scrollIntoView basico
-	else if(i > p.y + INNER_H - 1) scrollBox.scrollTo(Math.min(p.x, MAX_X), i - INNER_H + 1);
+	list.select(key === "j" ? 1 : -1);   // scrollIntoView vive ahora adentro de la List
+	status.matrix.reset();
+	status.matrix.setString(`sel: ${list.selected} -> ${ITEMS[list.selected].slice(0, 30)}`);
+	status.refresh();
 	showSb();
 });
 screen.onKey(["up", "down", "left", "right", "h", "l"], ({ key }) =>
@@ -130,17 +140,12 @@ let frame = 0;
 setInterval(() => {
 	frame++;
 	const chars = ["·", "○", "◉", "○"];
-	spinner.matrix.reset();
-	spinner.matrix.setString(chars[frame % chars.length]);
-	contador.matrix.reset();
-	contador.matrix.setString(`frames: ${frame}`);
+	spinner.set(chars[frame % chars.length]);
+	contador.set(`frames: ${frame}`);
 	if(frame % 4 === 0)
 	{
 		const borde = BORDES[(frame / 4 | 0) % BORDES.length];
 		mutante.styles = { border: borde };
-		mutLabel.matrix.reset();
-		mutLabel.matrix.setString(borde);
+		mutLabel.set(borde);
 	}
-	screen.canvas.mark(); // el contador ahora tiene mas digitos: hay que recalcular tramos
-	screen.refresh();
 }, 300);
