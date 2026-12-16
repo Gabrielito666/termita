@@ -60,6 +60,7 @@ const waitKey = () => new Promise(resolve => screen.onKey(KEYS, resolve));
 const main = async () =>
 {
 	render();
+	inputs[0].value = "valor inicial";
 	while(true)
 	{
 		const info = await waitKey();
