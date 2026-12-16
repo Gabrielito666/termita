@@ -1,6 +1,6 @@
 {
   "name": "termita-tui",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Tiny terminal UI kit: a screen, a handful of elements, no dependencies. Extend Element and compose.",
   "main": "./lib/screen/index.js",
   "license": "MIT",

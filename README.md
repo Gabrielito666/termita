@@ -80,9 +80,16 @@ if (choice === "quit") screen.stop();
 const input = new Input("username: ");
 screen.append(input, 2, 5);
 
-const value = await input.use();       // returns a Promise<string>
-const secret = await input.use(true);  // masks with *
+input.value = "pre-filled";        // getter/setter: the setter redraws the row
+input.type = "password";           // "normal" | "password" | "hidden-password"
+
+const value = await input.use();   // no args; resolves with input.value
 ```
+
+`value` **persists** across `use()` calls: the next one starts with the old value
+and the cursor at its end. `password` shows one `*` per char, `hidden-password`
+shows nothing. While editing: `←`/`→` move the cursor (insertions and `backspace`
+happen at it, `delete` removes the char under it).
 
 ## Nothing is mandatory
 
@@ -147,15 +154,36 @@ screen.onKey(["j", "k", "down", "up"], moveSelection);
 ```
 
 Named keys: `enter`, `escape`, `space`, `tab`, `backspace`, `delete`,
-`up | down | left | right`, `ctrl+c` — anything else is the lowercase character.
-By default `ctrl+c` ends the program (cleanly); subscribe to it to take control.
+`up | down | left | right` — anything else printable is the lowercase character.
+Combos: `ctrl+a`–`ctrl+z` and `alt+x` (named `"alt+a"`). Caveats: shift is
+indistinguishable from uppercase (`"S"` *is* shift+s), `ctrl+shift+x` arrives as
+`ctrl+x`, and ctrl+`i`/`j`/`m`/`h` collide with `tab`/`newline`/`enter`/`backspace`
+(named wins). By default `ctrl+c` ends the program (cleanly); subscribe to it to
+take control.
+
+Subscriptions are removable: `onKey` returns a disposer (see `fixtures/screens.js`
+for a mount/unmount pattern):
+
+```js
+const off = screen.onKey("tab", onTab);
+off();                                     // gone
+screen.offKey(["j", "k"], moveSelection);  // or remove by reference
+```
+
+`screen.ANY_KEY` fires for **every** key, after the specific handlers (it does not
+claim the key: the `ctrl+c` default stays alive):
+
+```js
+screen.onKey(screen.ANY_KEY, (info) => log.push(info.key));
+```
 
 Modal capture — while active, **global handlers go silent** (that's how `Input.use()`
 and `List.use()` coexist with `onKey`):
 
 ```js
-screen.captureKeys((info) => { /* only I see the keys */ });
-screen.releaseKeys();
+const release = screen.captureKeys((info) => { /* only I see the keys */ });
+screen.releaseKeys();  // pops the top of the stack
+release();             // or removes this exact captor, safe under stacked modals
 ```
 
 ## Screens
